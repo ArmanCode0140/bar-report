@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>گزارش روزانه بار راننده</title>
+  <style>
+    :root{--bg:#f4f6f8;--card:#fff;--ink:#16202a;--muted:#5b6b7c;--line:#d9e1e8;--acc:#0f766e;}
+    *{box-sizing:border-box;font-family:tahoma,vazir,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--ink);padding:14px}
+    .wrap{max-width:920px;margin:auto}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+    h1{margin:0 0 10px;font-size:18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+    input,button,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:700px;font-size:13px}
+    th,td{border:1px solid var(--line);padding:6px;text-align:center}
+    th{background:#eef3f7}
+    td input{padding:5px;border-radius:6px}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    button{width:auto;cursor:pointer;background:var(--acc);color:#fff;border:none;font-weight:700}
+    button.sec{background:#334155}
+    button.warn{background:#b91c1c}
+    .sum{display:flex;flex-wrap:wrap;gap:16px;font-weight:700;margin-top:8px}
+    textarea{min-height:170px;background:#fafbfd;margin-top:10px}
+    .msg{font-size:12px;color:var(--acc);margin-top:6px;min-height:18px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>گزارش روزانه بار راننده (تیرچه و بلوک)</h1>
+    <div class="grid">
+      <div><label>تاریخ</label><input id="date" value="۱۴۰۳/۱۱/۲۸"></div>
+      <div><label>روز هفته</label><input id="day" value="پنج‌شنبه"></div>
+      <div><label>نام راننده</label><input id="driver" value="توکل"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ردیف</th><th>ساعت</th><th>کارفرما</th><th>نوع کالا</th>
+            <th>تعداد</th><th>محل تخلیه</th><th>شماره خروج</th><th>سرویس</th><th>حذف</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button type="button" onclick="addRow()">+ افزودن ردیف</button>
+      <button type="button" class="sec" onclick="buildText()">ساخت متن ایتا</button>
+      <button type="button" class="sec" onclick="copyText()">کپی متن</button>
+      <button type="button" class="sec" onclick="downloadPng()">دانلود تصویر PNG</button>
+      <button type="button" class="warn" onclick="clearAll()">پاک‌سازی</button>
+    </div>
+    <div class="sum">
+      <div>تعداد ردیف: <span id="rowCount">0</span></div>
+      <div>جمع سرویس: <span id="serviceSum">0</span></div>
+    </div>
+    <textarea id="out" placeholder="متن آماده ارسال در ایتا اینجا ساخته می‌شود..."></textarea>
+    <div id="msg" class="msg"></div>
+  </div>
+</div>
+
+<script>
+const KEY = 'eitaa_bar_report_v1';
+const sample = [
+  {time:'',client:'شریفی',item:'تیرچه',qty:'۳۷ عدد',loc:'اصفهان ویلا',exitNo:'۱',srv:'1'},
+  {time:'',client:'شریفی',item:'تیرچه',qty:'۲۸ عدد (۹/۱۰ متری)',loc:'همان محل',exitNo:'',srv:'1.5'},
+  {time:'',client:'شریفی',item:'بلوک ۱۵ سقفی',qty:'۴۰۰ عدد',loc:'همان محل',exitNo:'۱',srv:'1'},
+  {time:'',client:'مدرسی',item:'بلوک ۳۰',qty:'۲۵۰ عدد',loc:'بعد از پل چمران',exitNo:'۱',srv:'1'},
+  {time:'',client:'فقیهی',item:'بلوک ۳۰',qty:'۲۵۰ عدد',loc:'سنیلستان',exitNo:'۱',srv:'1'},
+  {time:'',client:'غدیری',item:'تیرچه',qty:'۱۵ عدد',loc:'برگشت به کارگاه',exitNo:'۱',srv:'1'}
+];
+const toEn = s => String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٬|,/g,'').replace(/٫/g,'.');
+const tbody = document.getElementById('rows');
+
+function addRow(d={}){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="idx"></td>
+    <td><input data-k="time" value="${d.time||''}"></td>
+    <td><input data-k="client" value="${d.client||''}"></td>
+    <td><input data-k="item" value="${d.item||''}"></td>
+    <td><input data-k="qty" value="${d.qty||''}"></td>
+    <td><input data-k="loc" value="${d.loc||''}"></td>
+    <td><input data-k="exitNo" value="${d.exitNo||''}"></td>
+    <td><input data-k="srv" value="${d.srv||''}"></td>
+    <td><button type="button" class="warn" onclick="this.closest('tr').remove();refresh()">×</button></td>`;
+  tbody.appendChild(tr);
+  refresh();
+}
+
+function getData(){
+  const rows = [...tbody.querySelectorAll('tr')].map(tr=>{
+    const o={};
+    tr.querySelectorAll('input').forEach(i=>o[i.dataset.k]=i.value.trim());
+    return o;
+  });
+  return {
+    date: date.value.trim(), day: day.value.trim(), driver: driver.value.trim(), rows
+  };
+}
+
+function refresh(){
+  let sum = 0;
+  [...tbody.querySelectorAll('tr')].forEach((tr,i)=>{
+    tr.querySelector('.idx').textContent = i+1;
+    const v = parseFloat(toEn(tr.querySelector('[data-k="srv"]').value));
+    if(!Number.isNaN(v)) sum += v;
+  });
+  rowCount.textContent = tbody.children.length;
+  serviceSum.textContent = sum;
+  localStorage.setItem(KEY, JSON.stringify(getData()));
+}
+
+function buildText(){
+  const d = getData();
+  const lines = [
+    `📋 گزارش بار روزانه`,
+    `📅 تاریخ: ${d.date} (${d.day})`,
+    `🚚 راننده: ${d.driver}`,
+    `-------------------`
+  ];
+  let sum = 0;
+  d.rows.forEach((r,i)=>{
+    const v = parseFloat(toEn(r.srv));
+    if(!Number.isNaN(v)) sum += v;
+    lines.push(`${i+1}. ${r.client||'-'} | ${r.item||'-'} | ${r.qty||'-'} | ${r.loc||'-'} | خروج: ${r.exitNo||'-'} | سرویس: ${r.srv||0}`);
+  });
+  lines.push(`-------------------`, `جمع سرویس: ${sum}`);
+  out.value = lines.join('\n');
+  msg.textContent = 'متن آماده شد.';
+}
+
+async function copyText(){
+  if(!out.value) buildText();
+  await navigator.clipboard.writeText(out.value);
+  msg.textContent = 'در کلیپ‌بورد کپی شد؛ در ایتا جای‌گذاری کنید.';
+}
+
+function downloadPng(){
+  const d = getData();
+  const c = document.createElement('canvas');
+  c.width = 1000; c.height = 240 + d.rows.length * 44;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle = '#111'; ctx.direction = 'rtl'; ctx.font = 'bold 24px Tahoma';
+  ctx.fillText(`گزارش بار - ${d.driver} - ${d.date} (${d.day})`, 960, 50);
+  ctx.font = '18px Tahoma';
+  d.rows.forEach((r,i)=>{
+    const y = 110 + i*42;
+    ctx.fillText(`${i+1}) ${r.client} | ${r.item} | ${r.qty} | ${r.loc} | سرویس: ${r.srv}`, 960, y);
+  });
+  const a = document.createElement('a');
+  a.download = `report-${d.date.replace(/\//g,'-')}.png`;
+  a.href = c.toDataURL('image/png');
+  a.click();
+  msg.textContent = 'تصویر PNG دانلود شد.';
+}
+
+function clearAll(){
+  localStorage.removeItem(KEY);
+  tbody.innerHTML = '';
+  out.value = '';
+  refresh();
+}
+
+document.addEventListener('input', refresh);
+const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+if(saved && Array.isArray(saved.rows)){
+  date.value = saved.date || ''; day.value = saved.day || ''; driver.value = saved.driver || '';
+  saved.rows.forEach(addRow);
+} else {
+  sample.forEach(addRow);
+}
+buildText();
+</script>
+</body>
+</html>
