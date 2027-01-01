@@ -166,24 +166,40 @@ function drawReport(){
  ctx.textAlign='right';ctx.font='bold 25px Tahoma';ctx.fillText(`تعداد ردیف: ${d.rows.length}     جمع سرویس: ${total}`,width-55,c.height-35);
  return c;
 }
-async function downloadJpg(){
- try{
-  const canvas=drawReport();
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.94));
-  if(!blob)throw new Error('ساخت تصویر ناموفق بود');
-  const filename=`report-${toEn(currentDate()).replace(/\//g,'-')}.jpg`;
-  const file=new File([blob],filename,{type:'image/jpeg'});
-  if(navigator.canShare && navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'گزارش بار روزانه'});
-   $('msg').textContent='تصویر آماده اشتراک‌گذاری است؛ گزینه ذخیره تصویر یا گالری را انتخاب کنید.';
-  }else{
-   const url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),1500);
-   $('msg').textContent='تصویر JPG دانلود شد. در گوشی، از پوشه دانلودها می‌توانید آن را به گالری منتقل کنید.';
-  }
- }catch(e){$('msg').textContent='ذخیره تصویر انجام نشد: '+(e.message||'خطای مرورگر')}
+
+async function downloadJpg() {
+    try {
+        const canvas = drawReport();
+
+        const blob = await new Promise((resolve, reject) => {
+            canvas.toBlob(result => {
+                if (result) resolve(result);
+                else reject(new Error('ساخت تصویر ناموفق بود'));
+            }, 'image/jpeg', 0.94);
+        });
+
+        const filename = `report-${toEn(currentDate()).replace(/\//g, '-')}.jpg`;
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+        $('msg').textContent =
+            'تصویر JPG برای دانلود آماده شد. پوشه دانلودها را بررسی کنید.';
+
+    } catch (e) {
+        $('msg').textContent =
+            'ذخیره تصویر انجام نشد: ' + (e.message || 'خطای مرورگر');
+    }
 }
+
 function clearAll(){
  if(!confirm('همه اطلاعات پاک شود؟'))return;
  localStorage.removeItem(KEY);tbody.innerHTML='';$('out').value='';
