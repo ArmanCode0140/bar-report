@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>گزارش روزانه بار راننده</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#16202a;--muted:#5b6b7c;--line:#d9e1e8;--acc:#0f766e}
+*{box-sizing:border-box;font-family:Tahoma,Vazir,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);padding:14px}
+.wrap{max-width:1100px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h1{margin:0 0 5px;font-size:19px}
+.workshop{font-weight:700;color:var(--acc);font-size:16px;margin-bottom:4px}
+.phone{font-size:14px;color:var(--muted);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input,button,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.date-parts{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:5px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:900px;font-size:13px}
+th,td{border:1px solid var(--line);padding:6px;text-align:center}
+th{background:#eef3f7}
+td input{padding:5px;border-radius:6px;min-width:75px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{width:auto;cursor:pointer;background:var(--acc);color:#fff;border:none;font-weight:700}
+button.sec{background:#334155}
+button.warn{background:#b91c1c}
+.sum{display:flex;flex-wrap:wrap;gap:16px;font-weight:700;margin-top:8px}
+textarea{min-height:170px;background:#fafbfd;margin-top:10px}
+.msg{font-size:12px;color:var(--acc);margin-top:6px;min-height:18px}
+@media(max-width:600px){body{padding:8px}.card{padding:10px}.actions button{flex:1 1 145px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="workshop">تولیدات بتونی کاوه</div>
+    <div class="phone">۰۹۱۳۳۱۵۵۷۶۰</div>
+    <h1>گزارش روزانه بار راننده (تیرچه و بلوک)</h1>
+    <div class="grid">
+      <div>
+        <label>تاریخ (سال / ماه / روز)</label>
+        <div class="date-parts">
+          <input id="year" inputmode="numeric" maxlength="4" aria-label="سال" placeholder="سال" value="۱۴۰۳">
+          <input id="month" inputmode="numeric" maxlength="2" aria-label="ماه" placeholder="ماه" value="۱۱">
+          <input id="dayOfMonth" inputmode="numeric" maxlength="2" aria-label="روز ماه" placeholder="روز" value="۲۸">
+        </div>
+      </div>
+      <div><label>روز هفته</label><input id="weekday" value="پنج‌شنبه"></div>
+      <div><label>نام راننده</label><input id="driver" value="توکل"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>ردیف</th><th>ساعت</th><th>کارفرما</th><th>نوع کالا</th>
+          <th>تعداد</th><th>مبدأ بارگیری</th><th>محل تخلیه</th>
+          <th>شماره خروج</th><th>سرویس</th><th>حذف</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button type="button" onclick="addRow()">+ افزودن ردیف</button>
+      <button type="button" class="sec" onclick="buildText()">ساخت متن ایتا</button>
+      <button type="button" class="sec" onclick="copyText()">کپی متن</button>
+      <button type="button" class="sec" onclick="downloadJpg()">ذخیره تصویر JPG</button>
+      <button type="button" class="warn" onclick="clearAll()">پاک‌سازی</button>
+    </div>
+    <div class="sum">
+      <div>تعداد ردیف: <span id="rowCount">0</span></div>
+      <div>جمع سرویس: <span id="serviceSum">0</span></div>
+    </div>
+    <textarea id="out" placeholder="متن آماده ارسال در ایتا اینجا ساخته می‌شود..."></textarea>
+    <div id="msg" class="msg"></div>
+  </div>
+</div>
+
+<script>
+const KEY = 'eitaa_bar_report_v2';
+const sample = [
+ {time:'',client:'شریفی',item:'تیرچه',qty:'۳۷ عدد',origin:'کارگاه',loc:'اصفهان ویلا',exitNo:'۱',srv:'1'},
+ {time:'',client:'شریفی',item:'تیرچه',qty:'۲۸ عدد (۹/۱۰ متری)',origin:'کارگاه',loc:'همان محل',exitNo:'',srv:'1.5'},
+ {time:'',client:'شریفی',item:'بلوک ۱۵ سقفی',qty:'۴۰۰ عدد',origin:'کارگاه',loc:'همان محل',exitNo:'۱',srv:'1'},
+ {time:'',client:'مدرسی',item:'بلوک ۳۰',qty:'۲۵۰ عدد',origin:'کارگاه',loc:'بعد از پل چمران',exitNo:'۱',srv:'1'},
+ {time:'',client:'فقیهی',item:'بلوک ۳۰',qty:'۲۵۰ عدد',origin:'کارگاه',loc:'سنیلستان',exitNo:'۱',srv:'1'},
+ {time:'',client:'غدیری',item:'تیرچه',qty:'۱۵ عدد',origin:'کارگاه',loc:'برگشت به کارگاه',exitNo:'۱',srv:'1'}
+];
+const $ = id => document.getElementById(id);
+const toEn = s => String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٬|,/g,'').replace(/٫/g,'.');
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tbody = $('rows');
+
+function currentDate(){return [$('year').value.trim(),$('month').value.trim(),$('dayOfMonth').value.trim()].join('/')}
+function addRow(d={}){
+ const tr=document.createElement('tr');
+ const fields=[['time',''],['client',''],['item',''],['qty',''],['origin','کارگاه'],['loc',''],['exitNo',''],['srv','']];
+ tr.innerHTML='<td class="idx"></td>'+fields.map(([k,def])=>`<td><input data-k="${k}" value="${esc(d[k] ?? def)}"></td>`).join('')+
+ '<td><button type="button" class="warn" aria-label="حذف ردیف">×</button></td>';
+ tr.querySelector('button').addEventListener('click',()=>{tr.remove();refresh()});
+ tbody.appendChild(tr); refresh();
+}
+function getData(){
+ const rows=[...tbody.querySelectorAll('tr')].map(tr=>{
+  const o={};tr.querySelectorAll('input').forEach(i=>o[i.dataset.k]=i.value.trim());return o;
+ });
+ return {year:$('year').value.trim(),month:$('month').value.trim(),dayOfMonth:$('dayOfMonth').value.trim(),
+  date:currentDate(),day:$('weekday').value.trim(),driver:$('driver').value.trim(),rows};
+}
+function refresh(){
+ let sum=0;
+ [...tbody.querySelectorAll('tr')].forEach((tr,i)=>{
+  tr.querySelector('.idx').textContent=i+1;
+  const v=parseFloat(toEn(tr.querySelector('[data-k="srv"]').value));if(!Number.isNaN(v))sum+=v;
+ });
+ $('rowCount').textContent=tbody.children.length;$('serviceSum').textContent=sum;
+ try{localStorage.setItem(KEY,JSON.stringify(getData()))}catch(e){}
+}
+function buildText(){
+ const d=getData(),lines=['🏭 تولیدات بتونی کاوه','☎️ ۰۹۱۳۳۱۵۵۷۶۰','📋 گزارش بار روزانه',
+ `📅 تاریخ: ${d.date} (${d.day})`,`🚚 راننده: ${d.driver}`,'-------------------'];
+ let sum=0;
+ d.rows.forEach((r,i)=>{
+  const v=parseFloat(toEn(r.srv));if(!Number.isNaN(v))sum+=v;
+  lines.push(`${i+1}. ${r.client||'-'} | ${r.item||'-'} | ${r.qty||'-'} | مبدأ: ${r.origin||'-'} | مقصد: ${r.loc||'-'} | خروج: ${r.exitNo||'-'} | سرویس: ${r.srv||0}`);
+ });
+ lines.push('-------------------',`جمع سرویس: ${sum}`);
+ $('out').value=lines.join('\n');$('msg').textContent='متن آماده شد.';
+}
+async function copyText(){
+ if(!$('out').value)buildText();
+ try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='در کلیپ‌بورد کپی شد؛ در ایتا جای‌گذاری کنید.'}
+ catch(e){$('out').focus();$('out').select();$('msg').textContent='متن انتخاب شد؛ آن را کپی کنید.'}
+}
+function drawReport(){
+ const d=getData(),c=document.createElement('canvas'),ctx=c.getContext('2d');
+ const width=1800,rowH=72,top=300;
+ c.width=width;c.height=top+d.rows.length*rowH+100;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle='#123';ctx.textAlign='right';ctx.direction='rtl';
+ ctx.font='bold 38px Tahoma';ctx.fillText('تولیدات بتونی کاوه',width-55,65);
+ ctx.font='28px Tahoma';ctx.fillText('۰۹۱۳۳۱۵۵۷۶۰',width-55,110);
+ ctx.font='bold 32px Tahoma';ctx.fillText('گزارش روزانه بار راننده (تیرچه و بلوک)',width-55,175);
+ ctx.font='25px Tahoma';ctx.fillText(`تاریخ: ${d.date} (${d.day})     راننده: ${d.driver}`,width-55,230);
+ const cols=[
+  {name:'ردیف',x:1740,w:90},{name:'ساعت',x:1630,w:110},{name:'کارفرما',x:1440,w:190},
+  {name:'نوع کالا',x:1220,w:220},{name:'تعداد',x:1030,w:190},{name:'مبدأ بارگیری',x:800,w:230},
+  {name:'محل تخلیه',x:560,w:240},{name:'شماره خروج',x:350,w:210},{name:'سرویس',x:130,w:220}
+ ];
+ const left=40,right=1760;
+ ctx.fillStyle='#eaf0f4';ctx.fillRect(left,top-45,right-left,55);
+ ctx.fillStyle='#14202b';ctx.font='bold 22px Tahoma';ctx.textAlign='center';
+ cols.forEach(col=>ctx.fillText(col.name,col.x-col.w/2,top-10));
+ ctx.font='21px Tahoma';
+ d.rows.forEach((r,i)=>{
+  const y=top+45+i*rowH;
+  ctx.fillStyle=i%2?'#f7f9fb':'#fff';ctx.fillRect(left,y-38,right-left,rowH);
+  ctx.strokeStyle='#ccd5dd';ctx.strokeRect(left,y-38,right-left,rowH);
+  const vals=[i+1,r.time,r.client,r.item,r.qty,r.origin,r.loc,r.exitNo,r.srv];
+  vals.forEach((v,j)=>{ctx.fillStyle='#17212b';ctx.fillText(String(v??''),cols[j].x-cols[j].w/2,y+2,cols[j].w-12)});
+ });
+ let total=0;d.rows.forEach(r=>{const n=parseFloat(toEn(r.srv));if(!Number.isNaN(n))total+=n});
+ ctx.textAlign='right';ctx.font='bold 25px Tahoma';ctx.fillText(`تعداد ردیف: ${d.rows.length}     جمع سرویس: ${total}`,width-55,c.height-35);
+ return c;
+}
+async function downloadJpg(){
+ try{
+  const canvas=drawReport();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.94));
+  if(!blob)throw new Error('ساخت تصویر ناموفق بود');
+  const filename=`report-${toEn(currentDate()).replace(/\//g,'-')}.jpg`;
+  const file=new File([blob],filename,{type:'image/jpeg'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'گزارش بار روزانه'});
+   $('msg').textContent='تصویر آماده اشتراک‌گذاری است؛ گزینه ذخیره تصویر یا گالری را انتخاب کنید.';
+  }else{
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1500);
+   $('msg').textContent='تصویر JPG دانلود شد. در گوشی، از پوشه دانلودها می‌توانید آن را به گالری منتقل کنید.';
+  }
+ }catch(e){$('msg').textContent='ذخیره تصویر انجام نشد: '+(e.message||'خطای مرورگر')}
+}
+function clearAll(){
+ if(!confirm('همه اطلاعات پاک شود؟'))return;
+ localStorage.removeItem(KEY);tbody.innerHTML='';$('out').value='';
+ $('year').value='';$('month').value='';$('dayOfMonth').value='';
+ $('weekday').value='';$('driver').value='';refresh();
+}
+document.addEventListener('input',e=>{if(e.target.matches('input'))refresh()});
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(saved && Array.isArray(saved.rows)){
+ $('year').value=saved.year ?? (saved.date||'').split('/')[0] ?? '';
+ $('month').value=saved.month ?? (saved.date||'').split('/')[1] ?? '';
+ $('dayOfMonth').value=saved.dayOfMonth ?? (saved.date||'').split('/')[2] ?? '';
+ $('weekday').value=saved.day||'';$('driver').value=saved.driver||'';
+ saved.rows.forEach(addRow);
+}else sample.forEach(addRow);
+buildText();
+</script>
+</body>
+</html>
