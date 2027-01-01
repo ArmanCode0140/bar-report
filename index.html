@@ -1,12 +1,15 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>گزارش روزانه بار راننده</title>
 
 <style>
+
 :root {
     --bg:#f4f6f8;
     --card:#fff;
@@ -41,22 +44,32 @@ body {
     margin-bottom:12px;
 }
 
+/* عنوان مجموعه */
+
+.company-header {
+    text-align:center;
+    padding:12px 5px 18px;
+    border-bottom:2px solid var(--line);
+    margin-bottom:15px;
+}
+
+.company-name {
+    font-size:27px;
+    font-weight:900;
+    color:#123b52;
+    margin-bottom:10px;
+}
+
+.company-phone {
+    font-size:22px;
+    font-weight:900;
+    color:#123b52;
+    direction:rtl;
+}
+
 h1 {
-    margin:0 0 5px;
+    margin:0 0 12px;
     font-size:19px;
-}
-
-.workshop {
-    font-weight:700;
-    color:var(--acc);
-    font-size:16px;
-    margin-bottom:4px;
-}
-
-.phone {
-    font-size:14px;
-    color:var(--muted);
-    margin-bottom:12px;
 }
 
 .grid {
@@ -113,7 +126,7 @@ td input {
     min-width:75px;
 }
 
-/* ساعت در یک ستون با دو ورودی */
+/* ساعت */
 
 .time-cell {
     display:flex;
@@ -161,28 +174,36 @@ button.warn {
     background:#b91c1c;
 }
 
+button.png {
+    background:#2563a6;
+}
+
 .sum {
     display:flex;
     flex-wrap:wrap;
     gap:16px;
     font-weight:700;
-    margin-top:8px;
+    margin-top:12px;
 }
 
 textarea {
-    min-height:170px;
+    min-height:260px;
     background:#fafbfd;
     margin-top:10px;
+    width:100%;
+    line-height:2;
+    direction:rtl;
+    white-space:pre;
 }
 
 .msg {
     font-size:12px;
     color:var(--acc);
-    margin-top:6px;
+    margin-top:8px;
     min-height:18px;
 }
 
-/* نمایش تصویر در موبایل */
+/* پیش نمایش تصویر */
 
 .image-preview {
     display:none;
@@ -202,8 +223,6 @@ textarea {
     border:1px solid var(--line);
     border-radius:6px;
     background:white;
-
-    /* امکان نگه داشتن انگشت روی تصویر */
     -webkit-touch-callout:default;
     -webkit-user-select:auto;
     user-select:auto;
@@ -227,6 +246,7 @@ textarea {
 }
 
 @media(max-width:600px) {
+
     body {
         padding:8px;
     }
@@ -235,12 +255,22 @@ textarea {
         padding:10px;
     }
 
+    .company-name {
+        font-size:23px;
+    }
+
+    .company-phone {
+        font-size:20px;
+    }
+
     .actions button {
-        flex:1 1 145px;
+        flex:1 1 140px;
     }
 }
+
 </style>
 </head>
+
 
 <body>
 
@@ -248,8 +278,15 @@ textarea {
 
 <div class="card">
 
-    <div class="workshop">تولیدات بتونی کاوه</div>
-    <div class="phone">۰۹۱۳۳۱۵۵۷۶۰</div>
+    <div class="company-header">
+        <div class="company-name">
+            تولیدات بتونی کاوه
+        </div>
+
+        <div class="company-phone">
+            ۰۹۱۳۳۱۵۵۷۶۰
+        </div>
+    </div>
 
     <h1>گزارش روزانه بار راننده (تیرچه و بلوک)</h1>
 
@@ -259,14 +296,25 @@ textarea {
             <label>تاریخ (سال / ماه / روز)</label>
 
             <div class="date-parts">
-                <input id="year" inputmode="numeric"
-                       maxlength="4" placeholder="سال" value="۱۴۰۳">
 
-                <input id="month" inputmode="numeric"
-                       maxlength="2" placeholder="ماه" value="۱۱">
+                <input id="year"
+                       inputmode="numeric"
+                       maxlength="4"
+                       placeholder="سال"
+                       value="۱۴۰۳">
 
-                <input id="dayOfMonth" inputmode="numeric"
-                       maxlength="2" placeholder="روز" value="۲۸">
+                <input id="month"
+                       inputmode="numeric"
+                       maxlength="2"
+                       placeholder="ماه"
+                       value="۱۱">
+
+                <input id="dayOfMonth"
+                       inputmode="numeric"
+                       maxlength="2"
+                       placeholder="روز"
+                       value="۲۸">
+
             </div>
         </div>
 
@@ -327,8 +375,12 @@ textarea {
             کپی متن
         </button>
 
-        <button type="button" class="sec" onclick="downloadJpg()">
+        <button type="button" class="sec" onclick="downloadImage('jpeg')">
             ذخیره تصویر JPG
+        </button>
+
+        <button type="button" class="png" onclick="downloadImage('png')">
+            ذخیره تصویر PNG
         </button>
 
         <button type="button" class="warn" onclick="clearAll()">
@@ -354,21 +406,24 @@ textarea {
 
 
     <textarea id="out"
-        placeholder="متن آماده ارسال در ایتا اینجا ساخته می‌شود..."></textarea>
+        placeholder="متن آماده ارسال در ایتا..."
+        readonly></textarea>
+
 
     <div id="msg" class="msg"></div>
 
 
-    <!-- بخش نمایش و ذخیره تصویر -->
+    <!-- پیش نمایش تصویر -->
 
     <div id="imagePreview" class="image-preview">
 
-        <strong>تصویر گزارش آماده است</strong>
+        <strong id="imageTitle">
+            تصویر گزارش آماده است
+        </strong>
 
         <p class="hint">
-            برای ذخیره در موبایل:
-            روی تصویر چند ثانیه انگشت خود را نگه دارید
-            و گزینه «ذخیره تصویر» را انتخاب کنید.
+            در موبایل روی تصویر چند ثانیه انگشت خود را نگه دارید
+            و گزینه ذخیره تصویر را انتخاب کنید.
         </p>
 
         <img id="previewImg" alt="تصویر گزارش بار">
@@ -378,7 +433,7 @@ textarea {
         </a>
 
         <a id="downloadLink" href="#" download="report.jpg">
-            تلاش مجدد برای دانلود تصویر
+            تلاش مجدد برای دانلود
         </a>
 
     </div>
@@ -391,6 +446,15 @@ textarea {
 <script>
 
 const KEY = 'eitaa_bar_report_v2';
+
+const $ = id => document.getElementById(id);
+
+const tbody = $('rows');
+
+let currentImageData = null;
+
+let currentImageFormat = 'jpeg';
+
 
 const sample = [
     {
@@ -456,14 +520,11 @@ const sample = [
 ];
 
 
-const $ = id => document.getElementById(id);
-
-const tbody = $('rows');
-
 const toEn = s => String(s || '')
     .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
     .replace(/٬|,/g, '')
     .replace(/٫/g, '.');
+
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;',
@@ -474,17 +535,27 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
 }[c]));
 
 
-let currentImageData = null;
-
-
-// تاریخ
-
 function currentDate() {
+
     return [
         $('year').value.trim(),
         $('month').value.trim(),
         $('dayOfMonth').value.trim()
     ].join('/');
+
+}
+
+
+// ساخت ساعت
+
+function getTime(r) {
+
+    if (!r.hour && !r.minute) {
+        return 'ثبت نشده';
+    }
+
+    return `${r.hour || '۰۰'}:${r.minute || '۰۰'}`;
+
 }
 
 
@@ -492,7 +563,6 @@ function currentDate() {
 
 function addRow(d = {}) {
 
-    // تبدیل ساعت قدیمی به دو فیلد
     const oldTime = String(d.time || '').split(':');
 
     const hour = d.hour ?? oldTime[0] ?? '';
@@ -558,6 +628,7 @@ function addRow(d = {}) {
     tbody.appendChild(tr);
 
     refresh();
+
 }
 
 
@@ -573,7 +644,6 @@ function getData() {
             o[i.dataset.k] = i.value.trim();
         });
 
-        // ساعت کامل برای استفاده در متن و تصویر
         o.time = `${o.hour || ''}:${o.minute || ''}`;
 
         return o;
@@ -581,18 +651,19 @@ function getData() {
     });
 
     return {
-        year: $('year').value.trim(),
-        month: $('month').value.trim(),
-        dayOfMonth: $('dayOfMonth').value.trim(),
-        date: currentDate(),
-        day: $('weekday').value.trim(),
-        driver: $('driver').value.trim(),
+        year:$('year').value.trim(),
+        month:$('month').value.trim(),
+        dayOfMonth:$('dayOfMonth').value.trim(),
+        date:currentDate(),
+        day:$('weekday').value.trim(),
+        driver:$('driver').value.trim(),
         rows
     };
+
 }
 
 
-// محاسبه سرویس و ذخیره خودکار
+// محاسبه و ذخیره
 
 function refresh() {
 
@@ -622,22 +693,28 @@ function refresh() {
 }
 
 
-// ساخت متن ایتا
+// ساخت متن جدولی برای ایتا
 
 function buildText() {
 
     const d = getData();
 
-    const lines = [
-        '🏭 تولیدات بتونی کاوه',
-        '☎️ ۰۹۱۳۳۱۵۵۷۶۰',
-        '📋 گزارش بار روزانه',
-        `📅 تاریخ: ${d.date} (${d.day})`,
-        `🚚 راننده: ${d.driver}`,
-        '-------------------'
-    ];
-
     let sum = 0;
+
+    const lines = [];
+
+    const separator =
+        '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+
+    lines.push(
+        '           تولیدات بتونی کاوه',
+        '              ۰۹۱۳۳۱۵۵۷۶۰',
+        separator,
+        '             گزارش روزانه بار',
+        `تاریخ: ${d.date}  |  ${d.day}`,
+        `راننده: ${d.driver}`,
+        separator
+    );
 
     d.rows.forEach((r, i) => {
 
@@ -647,24 +724,27 @@ function buildText() {
             sum += v;
         }
 
-        const time = (r.hour || r.minute)
-            ? `${r.hour || '۰۰'}:${r.minute || '۰۰'}`
-            : 'ثبت نشده';
-
         lines.push(
-            `${i + 1}. ساعت: ${time} | ${r.client || '-'} | ${r.item || '-'} | ${r.qty || '-'} | مبدأ: ${r.origin || '-'} | مقصد: ${r.loc || '-'} | خروج: ${r.exitNo || '-'} | سرویس: ${r.srv || 0}`
+            `ردیف ${i + 1}  |  ساعت: ${getTime(r)}`,
+            `کارفرما: ${r.client || '-'}`,
+            `نوع کالا: ${r.item || '-'}  |  تعداد: ${r.qty || '-'}`,
+            `مبدأ: ${r.origin || '-'}`,
+            `مقصد: ${r.loc || '-'}`,
+            `شماره خروج: ${r.exitNo || '-'}  |  سرویس: ${r.srv || 0}`,
+            separator
         );
 
     });
 
     lines.push(
-        '-------------------',
-        `جمع سرویس: ${sum}`
+        `تعداد ردیف: ${d.rows.length}`,
+        `جمع سرویس: ${sum}`,
+        separator
     );
 
     $('out').value = lines.join('\n');
 
-    $('msg').textContent = 'متن آماده شد.';
+    $('msg').textContent = 'متن جدولی گزارش آماده شد.';
 
 }
 
@@ -682,7 +762,7 @@ async function copyText() {
         await navigator.clipboard.writeText($('out').value);
 
         $('msg').textContent =
-            'در کلیپ‌بورد کپی شد؛ در ایتا جای‌گذاری کنید.';
+            'متن گزارش کپی شد؛ می‌توانید در ایتا جای‌گذاری کنید.';
 
     } catch(e) {
 
@@ -697,105 +777,162 @@ async function copyText() {
 }
 
 
-// ساخت تصویر گزارش
+// رسم تصویر با کیفیت بالا
 
 function drawReport() {
 
     const d = getData();
 
+    const scale = 2;
+
+    const width = 2000;
+    const rowH = 85;
+    const top = 390;
+
     const c = document.createElement('canvas');
+
+    c.width = width * scale;
+    c.height = (top + d.rows.length * rowH + 130) * scale;
+
     const ctx = c.getContext('2d');
 
-    const width = 1800;
-    const rowH = 72;
-    const top = 300;
+    ctx.scale(scale, scale);
 
-    c.width = width;
-    c.height = top + d.rows.length * rowH + 100;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, c.height / scale);
 
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, c.width, c.height);
 
-    ctx.fillStyle = '#123';
-    ctx.textAlign = 'right';
+    // سربرگ وسط چین
+
+    ctx.textAlign = 'center';
     ctx.direction = 'rtl';
 
+    ctx.fillStyle = '#123b52';
+
+    ctx.font = 'bold 55px Tahoma';
+
+    ctx.fillText(
+        'تولیدات بتونی کاوه',
+        width / 2,
+        85
+    );
+
     ctx.font = 'bold 38px Tahoma';
-    ctx.fillText('تولیدات بتونی کاوه', width - 55, 65);
 
-    ctx.font = '28px Tahoma';
-    ctx.fillText('۰۹۱۳۳۱۵۵۷۶۰', width - 55, 110);
+    ctx.fillText(
+        '۰۹۱۳۳۱۵۵۷۶۰',
+        width / 2,
+        145
+    );
 
-    ctx.font = 'bold 32px Tahoma';
+
+    ctx.strokeStyle = '#123b52';
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(80, 180);
+    ctx.lineTo(width - 80, 180);
+    ctx.stroke();
+
+
+    ctx.fillStyle = '#17212b';
+
+    ctx.font = 'bold 34px Tahoma';
+
     ctx.fillText(
         'گزارش روزانه بار راننده (تیرچه و بلوک)',
-        width - 55,
-        175
+        width / 2,
+        240
     );
 
-    ctx.font = '25px Tahoma';
+    ctx.font = '27px Tahoma';
 
     ctx.fillText(
-        `تاریخ: ${d.date} (${d.day})     راننده: ${d.driver}`,
-        width - 55,
-        230
+        `تاریخ: ${d.date} (${d.day})`,
+        width / 2,
+        295
+    );
+
+    ctx.fillText(
+        `نام راننده: ${d.driver}`,
+        width / 2,
+        345
     );
 
 
-    // ستون ساعت فقط یک ستون است
+    // ستون های جدول
 
-    const cols = [
-        {name:'ردیف', x:1740, w:90},
-        {name:'ساعت', x:1630, w:110},
-        {name:'کارفرما', x:1440, w:190},
-        {name:'نوع کالا', x:1220, w:220},
-        {name:'تعداد', x:1030, w:190},
-        {name:'مبدأ بارگیری', x:800, w:230},
-        {name:'محل تخلیه', x:560, w:240},
-        {name:'شماره خروج', x:350, w:210},
-        {name:'سرویس', x:130, w:220}
+    const columns = [
+        {name:'ردیف', x:1900, w:90},
+        {name:'ساعت', x:1785, w:140},
+        {name:'کارفرما', x:1570, w:220},
+        {name:'نوع کالا', x:1320, w:260},
+        {name:'تعداد', x:1090, w:200},
+        {name:'مبدأ بارگیری', x:850, w:230},
+        {name:'محل تخلیه', x:590, w:260},
+        {name:'شماره خروج', x:350, w:220},
+        {name:'سرویس', x:120, w:220}
     ];
 
     const left = 40;
-    const right = 1760;
+    const right = 1960;
 
-    ctx.fillStyle = '#eaf0f4';
-    ctx.fillRect(left, top - 45, right - left, 55);
+    ctx.fillStyle = '#e5edf3';
+
+    ctx.fillRect(
+        left,
+        top - 40,
+        right - left,
+        65
+    );
 
     ctx.fillStyle = '#14202b';
-    ctx.font = 'bold 22px Tahoma';
+
+    ctx.font = 'bold 23px Tahoma';
     ctx.textAlign = 'center';
 
-    cols.forEach(col => {
+    columns.forEach(col => {
+
         ctx.fillText(
             col.name,
-            col.x - col.w / 2,
-            top - 10
+            col.x,
+            top
         );
+
     });
 
 
-    ctx.font = '21px Tahoma';
+    // اطلاعات ردیف ها
+
+    ctx.font = '22px Tahoma';
 
     d.rows.forEach((r, i) => {
 
-        const y = top + 45 + i * rowH;
+        const y = top + 65 + i * rowH;
 
-        ctx.fillStyle = i % 2 ? '#f7f9fb' : '#fff';
+        ctx.fillStyle =
+            i % 2 === 0 ? '#ffffff' : '#f3f7fa';
 
-        ctx.fillRect(left, y - 38, right - left, rowH);
+        ctx.fillRect(
+            left,
+            y - 40,
+            right - left,
+            rowH
+        );
 
-        ctx.strokeStyle = '#ccd5dd';
+        ctx.strokeStyle = '#cbd5df';
+        ctx.lineWidth = 1;
 
-        ctx.strokeRect(left, y - 38, right - left, rowH);
-
-        const time = (r.hour || r.minute)
-            ? `${r.hour || '۰۰'}:${r.minute || '۰۰'}`
-            : '';
+        ctx.strokeRect(
+            left,
+            y - 40,
+            right - left,
+            rowH
+        );
 
         const vals = [
             i + 1,
-            time,
+            getTime(r),
             r.client,
             r.item,
             r.qty,
@@ -811,9 +948,9 @@ function drawReport() {
 
             ctx.fillText(
                 String(v ?? ''),
-                cols[j].x - cols[j].w / 2,
-                y + 2,
-                cols[j].w - 12
+                columns[j].x,
+                y + 7,
+                columns[j].w - 12
             );
 
         });
@@ -833,13 +970,19 @@ function drawReport() {
 
     });
 
-    ctx.textAlign = 'right';
-    ctx.font = 'bold 25px Tahoma';
+
+    const footerY = top + 65 + d.rows.length * rowH + 45;
+
+    ctx.textAlign = 'center';
+
+    ctx.font = 'bold 29px Tahoma';
+
+    ctx.fillStyle = '#123b52';
 
     ctx.fillText(
-        `تعداد ردیف: ${d.rows.length}     جمع سرویس: ${total}`,
-        width - 55,
-        c.height - 35
+        `تعداد ردیف: ${d.rows.length}     |     جمع سرویس: ${total}`,
+        width / 2,
+        footerY
     );
 
     return c;
@@ -847,23 +990,34 @@ function drawReport() {
 }
 
 
-// ذخیره و نمایش تصویر
+// ذخیره JPG یا PNG
 
-function downloadJpg() {
+function downloadImage(format) {
 
     try {
 
-        $('msg').textContent = 'در حال ساخت تصویر...';
+        $('msg').textContent = 'در حال ساخت تصویر با کیفیت بالا...';
 
         const canvas = drawReport();
 
-        // ساخت مستقیم تصویر بدون انتظار برای toBlob
-        // تا در مرورگر داخلی ایتا نیز قابل نمایش باشد
+        const mime = format === 'png'
+            ? 'image/png'
+            : 'image/jpeg';
 
-        currentImageData = canvas.toDataURL('image/jpeg', 0.94);
+        const extension = format === 'png'
+            ? 'png'
+            : 'jpg';
 
         const filename =
-            `report-${toEn(currentDate()).replace(/\//g, '-')}.jpg`;
+            `report-${toEn(currentDate()).replace(/\//g, '-')}.${extension}`;
+
+
+        currentImageData = canvas.toDataURL(
+            mime,
+            format === 'png' ? undefined : 0.98
+        );
+
+        currentImageFormat = format;
 
 
         const isMobile =
@@ -874,19 +1028,22 @@ function downloadJpg() {
 
         if (isMobile) {
 
-            // موبایل: نمایش تصویر داخل صفحه
+            // نمایش تصویر برای ذخیره دستی در موبایل
 
             $('previewImg').src = currentImageData;
+
+            $('openImageLink').href = currentImageData;
 
             $('downloadLink').href = currentImageData;
             $('downloadLink').download = filename;
 
-            $('openImageLink').href = currentImageData;
+            $('imageTitle').textContent =
+                `تصویر ${extension.toUpperCase()} آماده است`;
 
             $('imagePreview').style.display = 'block';
 
             $('msg').textContent =
-                'تصویر ساخته شد. روی تصویر چند ثانیه نگه دارید و ذخیره تصویر را انتخاب کنید.';
+                'تصویر آماده است. برای ذخیره، روی تصویر نگه دارید.';
 
             $('imagePreview').scrollIntoView({
                 behavior:'smooth',
@@ -895,7 +1052,7 @@ function downloadJpg() {
 
         } else {
 
-            // کامپیوتر: دانلود مستقیم
+            // دانلود مستقیم در کامپیوتر
 
             const a = document.createElement('a');
 
@@ -907,7 +1064,7 @@ function downloadJpg() {
             a.remove();
 
             $('msg').textContent =
-                'تصویر برای دانلود ارسال شد.';
+                `تصویر ${extension.toUpperCase()} برای دانلود ارسال شد.`;
 
         }
 
@@ -994,8 +1151,6 @@ if (saved && Array.isArray(saved.rows)) {
 
 }
 
-
-// بروزرسانی متن اولیه
 
 buildText();
 
