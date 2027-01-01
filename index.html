@@ -1,9 +1,9 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>گزارش روزانه بار راننده</title>
 
 <style>
@@ -86,19 +86,6 @@ input,button,textarea {
     gap:5px;
 }
 
-.time-parts {
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:3px;
-    min-width:110px;
-}
-
-.time-parts input {
-    min-width:0;
-    text-align:center;
-    padding:6px 3px;
-}
-
 .table-wrap {
     overflow:auto;
 }
@@ -106,7 +93,7 @@ input,button,textarea {
 table {
     width:100%;
     border-collapse:collapse;
-    min-width:1050px;
+    min-width:900px;
     font-size:13px;
 }
 
@@ -124,6 +111,30 @@ td input {
     padding:5px;
     border-radius:6px;
     min-width:75px;
+}
+
+/* ساعت در یک ستون با دو ورودی */
+
+.time-cell {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    min-width:105px;
+    direction:ltr;
+}
+
+.time-cell input {
+    width:40px;
+    min-width:0;
+    text-align:center;
+    padding:7px 2px;
+    direction:ltr;
+}
+
+.time-cell span {
+    font-size:17px;
+    font-weight:bold;
 }
 
 .actions {
@@ -162,17 +173,17 @@ textarea {
     min-height:170px;
     background:#fafbfd;
     margin-top:10px;
-    width:100%;
 }
 
 .msg {
     font-size:12px;
     color:var(--acc);
-    margin-top:8px;
+    margin-top:6px;
     min-height:18px;
 }
 
-/* بخش پیش نمایش تصویر */
+/* نمایش تصویر در موبایل */
+
 .image-preview {
     display:none;
     margin-top:15px;
@@ -191,23 +202,28 @@ textarea {
     border:1px solid var(--line);
     border-radius:6px;
     background:white;
-}
 
-.image-preview a {
-    display:inline-block;
-    padding:11px 16px;
-    margin:5px;
-    background:#334155;
-    color:white;
-    border-radius:8px;
-    text-decoration:none;
-    font-size:13px;
+    /* امکان نگه داشتن انگشت روی تصویر */
+    -webkit-touch-callout:default;
+    -webkit-user-select:auto;
+    user-select:auto;
 }
 
 .image-preview .hint {
     font-size:13px;
     color:#475569;
     line-height:2;
+}
+
+.image-preview a {
+    display:inline-block;
+    padding:11px 14px;
+    margin:5px;
+    background:#334155;
+    color:white;
+    border-radius:8px;
+    text-decoration:none;
+    font-size:13px;
 }
 
 @media(max-width:600px) {
@@ -241,6 +257,7 @@ textarea {
 
         <div>
             <label>تاریخ (سال / ماه / روز)</label>
+
             <div class="date-parts">
                 <input id="year" inputmode="numeric"
                        maxlength="4" placeholder="سال" value="۱۴۰۳">
@@ -264,6 +281,7 @@ textarea {
         </div>
 
     </div>
+
 </div>
 
 
@@ -277,7 +295,6 @@ textarea {
                 <tr>
                     <th>ردیف</th>
                     <th>ساعت</th>
-                    <th>دقیقه</th>
                     <th>کارفرما</th>
                     <th>نوع کالا</th>
                     <th>تعداد</th>
@@ -337,35 +354,37 @@ textarea {
 
 
     <textarea id="out"
-        placeholder="متن آماده ارسال در ایتا اینجا ساخته می‌شود...">
-    </textarea>
+        placeholder="متن آماده ارسال در ایتا اینجا ساخته می‌شود..."></textarea>
 
     <div id="msg" class="msg"></div>
 
-    <!-- پیش نمایش تصویر موبایل -->
+
+    <!-- بخش نمایش و ذخیره تصویر -->
 
     <div id="imagePreview" class="image-preview">
 
         <strong>تصویر گزارش آماده است</strong>
 
         <p class="hint">
-            برای ذخیره در موبایل، روی تصویر چند لحظه نگه دارید
-            و گزینه ذخیره تصویر را انتخاب کنید.
+            برای ذخیره در موبایل:
+            روی تصویر چند ثانیه انگشت خود را نگه دارید
+            و گزینه «ذخیره تصویر» را انتخاب کنید.
         </p>
 
         <img id="previewImg" alt="تصویر گزارش بار">
 
-        <a id="downloadLink" href="#" download="report.jpg">
-            دانلود تصویر JPG
+        <a id="openImageLink" href="#" target="_blank">
+            باز کردن تصویر در صفحه جدید
         </a>
 
-        <a id="openImageLink" href="#" target="_blank">
-            باز کردن تصویر
+        <a id="downloadLink" href="#" download="report.jpg">
+            تلاش مجدد برای دانلود تصویر
         </a>
 
     </div>
 
 </div>
+
 </div>
 
 
@@ -439,6 +458,8 @@ const sample = [
 
 const $ = id => document.getElementById(id);
 
+const tbody = $('rows');
+
 const toEn = s => String(s || '')
     .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
     .replace(/٬|,/g, '')
@@ -452,10 +473,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     "'":'&#39;'
 }[c]));
 
-const tbody = $('rows');
 
-let lastImageUrl = null;
+let currentImageData = null;
 
+
+// تاریخ
 
 function currentDate() {
     return [
@@ -470,15 +492,13 @@ function currentDate() {
 
 function addRow(d = {}) {
 
-    // سازگاری با اطلاعات ساعت نسخه قبلی
+    // تبدیل ساعت قدیمی به دو فیلد
     const oldTime = String(d.time || '').split(':');
 
     const hour = d.hour ?? oldTime[0] ?? '';
     const minute = d.minute ?? oldTime[1] ?? '';
 
     const fields = [
-        ['hour', hour],
-        ['minute', minute],
         ['client', ''],
         ['item', ''],
         ['qty', ''],
@@ -490,35 +510,45 @@ function addRow(d = {}) {
 
     const tr = document.createElement('tr');
 
-    tr.innerHTML =
-        '<td class="idx"></td>' +
+    tr.innerHTML = `
 
-        fields.map(([k, def]) => {
+        <td class="idx"></td>
 
-            if (k === 'hour' || k === 'minute') {
-                return `
-                    <td>
-                        <input
-                            data-k="${k}"
-                            inputmode="numeric"
-                            maxlength="2"
-                            placeholder="${k === 'hour' ? 'ساعت' : 'دقیقه'}"
-                            value="${esc(d[k] ?? def)}">
-                    </td>
-                `;
-            }
+        <td>
+            <div class="time-cell">
 
-            return `
-                <td>
-                    <input
-                        data-k="${k}"
-                        value="${esc(d[k] ?? def)}">
-                </td>
-            `;
+                <input
+                    data-k="hour"
+                    inputmode="numeric"
+                    maxlength="2"
+                    placeholder="ساعت"
+                    value="${esc(hour)}">
 
-        }).join('') +
+                <span>:</span>
 
-        '<td><button type="button" class="warn">×</button></td>';
+                <input
+                    data-k="minute"
+                    inputmode="numeric"
+                    maxlength="2"
+                    placeholder="دقیقه"
+                    value="${esc(minute)}">
+
+            </div>
+        </td>
+
+        ${fields.map(([k, def]) => `
+            <td>
+                <input
+                    data-k="${k}"
+                    value="${esc(d[k] ?? def)}">
+            </td>
+        `).join('')}
+
+        <td>
+            <button type="button" class="warn">×</button>
+        </td>
+
+    `;
 
     tr.querySelector('button').addEventListener('click', () => {
         tr.remove();
@@ -543,7 +573,11 @@ function getData() {
             o[i.dataset.k] = i.value.trim();
         });
 
+        // ساعت کامل برای استفاده در متن و تصویر
+        o.time = `${o.hour || ''}:${o.minute || ''}`;
+
         return o;
+
     });
 
     return {
@@ -558,7 +592,7 @@ function getData() {
 }
 
 
-// به روزرسانی اطلاعات و ذخیره خودکار
+// محاسبه سرویس و ذخیره خودکار
 
 function refresh() {
 
@@ -584,6 +618,7 @@ function refresh() {
     try {
         localStorage.setItem(KEY, JSON.stringify(getData()));
     } catch(e) {}
+
 }
 
 
@@ -630,6 +665,7 @@ function buildText() {
     $('out').value = lines.join('\n');
 
     $('msg').textContent = 'متن آماده شد.';
+
 }
 
 
@@ -657,6 +693,7 @@ async function copyText() {
             'متن انتخاب شد؛ آن را کپی کنید.';
 
     }
+
 }
 
 
@@ -669,7 +706,7 @@ function drawReport() {
     const c = document.createElement('canvas');
     const ctx = c.getContext('2d');
 
-    const width = 2000;
+    const width = 1800;
     const rowH = 72;
     const top = 300;
 
@@ -705,21 +742,22 @@ function drawReport() {
     );
 
 
+    // ستون ساعت فقط یک ستون است
+
     const cols = [
-        {name:'ردیف', x:1940, w:80},
-        {name:'ساعت', x:1840, w:100},
-        {name:'دقیقه', x:1740, w:100},
-        {name:'کارفرما', x:1570, w:180},
-        {name:'نوع کالا', x:1360, w:240},
-        {name:'تعداد', x:1140, w:200},
-        {name:'مبدأ بارگیری', x:910, w:220},
-        {name:'محل تخلیه', x:660, w:260},
-        {name:'شماره خروج', x:430, w:180},
-        {name:'سرویس', x:180, w:200}
+        {name:'ردیف', x:1740, w:90},
+        {name:'ساعت', x:1630, w:110},
+        {name:'کارفرما', x:1440, w:190},
+        {name:'نوع کالا', x:1220, w:220},
+        {name:'تعداد', x:1030, w:190},
+        {name:'مبدأ بارگیری', x:800, w:230},
+        {name:'محل تخلیه', x:560, w:240},
+        {name:'شماره خروج', x:350, w:210},
+        {name:'سرویس', x:130, w:220}
     ];
 
     const left = 40;
-    const right = 1960;
+    const right = 1760;
 
     ctx.fillStyle = '#eaf0f4';
     ctx.fillRect(left, top - 45, right - left, 55);
@@ -731,7 +769,7 @@ function drawReport() {
     cols.forEach(col => {
         ctx.fillText(
             col.name,
-            col.x,
+            col.x - col.w / 2,
             top - 10
         );
     });
@@ -751,10 +789,13 @@ function drawReport() {
 
         ctx.strokeRect(left, y - 38, right - left, rowH);
 
+        const time = (r.hour || r.minute)
+            ? `${r.hour || '۰۰'}:${r.minute || '۰۰'}`
+            : '';
+
         const vals = [
             i + 1,
-            r.hour,
-            r.minute,
+            time,
             r.client,
             r.item,
             r.qty,
@@ -770,7 +811,7 @@ function drawReport() {
 
             ctx.fillText(
                 String(v ?? ''),
-                cols[j].x,
+                cols[j].x - cols[j].w / 2,
                 y + 2,
                 cols[j].w - 12
             );
@@ -802,45 +843,28 @@ function drawReport() {
     );
 
     return c;
+
 }
 
 
-// ذخیره تصویر JPG
+// ذخیره و نمایش تصویر
 
-async function downloadJpg() {
-
-    $('msg').textContent = 'در حال ساخت تصویر...';
-
-    $('imagePreview').style.display = 'none';
+function downloadJpg() {
 
     try {
 
+        $('msg').textContent = 'در حال ساخت تصویر...';
+
         const canvas = drawReport();
 
-        const blob = await new Promise((resolve, reject) => {
+        // ساخت مستقیم تصویر بدون انتظار برای toBlob
+        // تا در مرورگر داخلی ایتا نیز قابل نمایش باشد
 
-            canvas.toBlob(result => {
-
-                if (result) {
-                    resolve(result);
-                } else {
-                    reject(new Error('ساخت تصویر ناموفق بود'));
-                }
-
-            }, 'image/jpeg', 0.94);
-
-        });
-
+        currentImageData = canvas.toDataURL('image/jpeg', 0.94);
 
         const filename =
             `report-${toEn(currentDate()).replace(/\//g, '-')}.jpg`;
 
-        // حذف آدرس تصویر قبلی
-        if (lastImageUrl) {
-            URL.revokeObjectURL(lastImageUrl);
-        }
-
-        lastImageUrl = URL.createObjectURL(blob);
 
         const isMobile =
             /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
@@ -850,30 +874,32 @@ async function downloadJpg() {
 
         if (isMobile) {
 
-            // نمایش تصویر در موبایل
-            $('previewImg').src = lastImageUrl;
+            // موبایل: نمایش تصویر داخل صفحه
 
-            $('downloadLink').href = lastImageUrl;
+            $('previewImg').src = currentImageData;
+
+            $('downloadLink').href = currentImageData;
             $('downloadLink').download = filename;
 
-            $('openImageLink').href = lastImageUrl;
+            $('openImageLink').href = currentImageData;
 
             $('imagePreview').style.display = 'block';
 
             $('msg').textContent =
-                'تصویر ساخته شد. برای ذخیره، روی تصویر نگه دارید.';
+                'تصویر ساخته شد. روی تصویر چند ثانیه نگه دارید و ذخیره تصویر را انتخاب کنید.';
 
             $('imagePreview').scrollIntoView({
-                behavior: 'smooth',
-                block: 'nearest'
+                behavior:'smooth',
+                block:'start'
             });
 
         } else {
 
-            // دانلود مستقیم در کامپیوتر
+            // کامپیوتر: دانلود مستقیم
+
             const a = document.createElement('a');
 
-            a.href = lastImageUrl;
+            a.href = currentImageData;
             a.download = filename;
 
             document.body.appendChild(a);
@@ -881,21 +907,22 @@ async function downloadJpg() {
             a.remove();
 
             $('msg').textContent =
-                'تصویر JPG برای دانلود ارسال شد.';
+                'تصویر برای دانلود ارسال شد.';
 
         }
 
     } catch(e) {
 
         $('msg').textContent =
-            'خطا در ساخت تصویر: ' + (e.message || 'خطای نامشخص');
+            'خطا در ساخت تصویر: ' +
+            (e.message || 'خطای نامشخص');
 
     }
 
 }
 
 
-// پاک سازی اطلاعات
+// پاک سازی
 
 function clearAll() {
 
@@ -918,12 +945,14 @@ function clearAll() {
 
     $('imagePreview').style.display = 'none';
 
+    currentImageData = null;
+
     refresh();
 
 }
 
 
-// ذخیره خودکار با هر تغییر
+// ذخیره خودکار
 
 document.addEventListener('input', e => {
 
@@ -965,6 +994,8 @@ if (saved && Array.isArray(saved.rows)) {
 
 }
 
+
+// بروزرسانی متن اولیه
 
 buildText();
 
